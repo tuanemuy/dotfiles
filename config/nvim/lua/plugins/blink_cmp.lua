@@ -2,11 +2,6 @@ return {
 	"saghen/blink.cmp",
 	dependencies = {
 		{ "L3MON4D3/LuaSnip", version = "v2.*" },
-		{
-			"saghen/blink.compat",
-			lazy = true,
-		},
-		-- { "olimorris/codecompanion.nvim" }
 	},
 	version = "*",
 	opts = {
@@ -52,29 +47,6 @@ return {
 			default = { "lsp", "buffer", "snippets", "path" },
 			per_filetype = {
 				markdown = { "snippets", "lsp", "path" },
-				-- codecompanion = { "codecompanion" },
-			},
-			providers = {
-				--[[
-				avante_commands = {
-					name = "avante_commands",
-					module = "blink.compat.source",
-					score_offset = 90, -- show at a higher priority than lsp
-					opts = {},
-				},
-				avante_files = {
-					name = "avante_files",
-					module = "blink.compat.source",
-					score_offset = 100, -- show at a higher priority than lsp
-					opts = {},
-				},
-				avante_mentions = {
-					name = "avante_mentions",
-					module = "blink.compat.source",
-					score_offset = 1000, -- show at a higher priority than lsp
-					opts = {},
-				},
-				]]
 			},
 		},
 	},

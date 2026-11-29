@@ -2,7 +2,6 @@ return {
 	"neovim/nvim-lspconfig",
 	dependencies = {
 		"saghen/blink.cmp",
-		"copilotlsp-nvim/copilot-lsp",
 	},
 	config = function()
 		local capabilities = require("blink.cmp").get_lsp_capabilities()
@@ -48,7 +47,6 @@ return {
 
 		vim.lsp.enable({
 			"biome",
-			"copilot_ls",
 			"denols",
 			"html",
 			"lua_ls",
