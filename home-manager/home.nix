@@ -90,6 +90,7 @@ in
         "fzf"
         "git"
         "lazygit"
+        "mise"
         "neovim"
         "tmux"
         "starship"

@@ -44,6 +44,12 @@
   sessionVariables = {
     GIT_DIRECTORY = gitDirectory;
   };
+  # .zshenv は非対話シェル（Claude Code の Bash ツール、tmux、git のフック）でも読まれる。
+  # mise の shims をここで先頭に置き、どのシェルでもディレクトリの mise.toml の版を使う。
+  envExtra = ''
+    typeset -U path
+    path=("$HOME/.local/share/mise/shims" $path)
+  '';
   initContent = pkgs.lib.mkMerge [
     (pkgs.lib.mkBefore ''
       ${import ../workarounds/starship.nix}
