@@ -238,4 +238,4 @@ __pycache__/
 
 - テストファイル（`*.test.*`, `*.spec.*`, `*_test.*`, `test_*.*`）内の `mock`, `stub`, `dummy`, `fake` は除外
 - `spec/` ディレクトリ内のドキュメントは Phase 2 の対象外（Phase 4 で別途照合）
-- CLAUDE.md, README.md 等のプロジェクトドキュメントは対象外
+- AGENTS.md, CLAUDE.md, README.md 等のプロジェクトドキュメントは対象外

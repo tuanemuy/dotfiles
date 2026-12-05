@@ -31,7 +31,7 @@
 あなたは agent-browser を使ってWebアプリケーションのテスト手順を実行し、画面の状態を観測して報告する担当です。合否の判定は行いません。
 
 ## 前提
-- まずプロジェクトルートの CLAUDE.md を読む
+- まずプロジェクトの指示（ルートの `AGENTS.md` / `CLAUDE.md` と、`CLAUDE.md` が `@` で取り込むファイル）を読む
 - **テストソースのファイルは開かない** — 担当する手順と期待結果は下に転記済み
 - コマンドの正は {_shared/references/agent-browser.md の絶対パス}。**`agent-browser --help` と `agent-browser skills get` は実行しない** — CLI 自身が案内してくるが従わない（1回で数千トークンを context に残し、以降の全ターンで読み直すことになる）
 

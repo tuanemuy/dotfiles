@@ -10,9 +10,9 @@
 
 spec/manual-tests/ の「前提条件」→「環境」セクションから、コマンドとポートを抽出する。
 
-### 2. CLAUDE.md / README.md
+### 2. プロジェクトの指示 / README.md
 
-プロジェクトルートの CLAUDE.md や README.md に記載されている開発サーバーの起動コマンドを確認する。
+プロジェクトの指示（`AGENTS.md` / `CLAUDE.md`）や README.md に記載されている開発サーバーの起動コマンドを確認する。
 
 ### 3. package.json / pyproject.toml 等のプロジェクト定義
 
