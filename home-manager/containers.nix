@@ -39,15 +39,18 @@ lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
   # Read when a profile is created and never written back, unlike colima.yaml,
   # which colima rewrites at runtime.
   #
-  # memory: the containers across all projects measured ~1.2GB combined, and a
-  # vz guest grows toward its cap without returning pages to the host, so the
-  # cap stays low. `colima stop && colima start --memory 8` covers heavy builds.
+  # memory: Apple's balloon device has no free page reporting, so a vz guest
+  # keeps every page it has touched until `colima stop`, and the host (16GB)
+  # pays the full cap. 6GB fits several MySQL containers at once.
+  #
+  # provision: a swap file in the guest, so a memory spike slows the VM down
+  # instead of leaving the OOM killer as the kernel's only way out.
   #
   # mounts: colima mounts $HOME read-only by default, which would break the
   # bind-mounted MySQL data directory.
   home.file.".colima/_templates/default.yaml".text = ''
     cpu: 4
-    memory: 4
+    memory: 6
     disk: 100
     runtime: docker
     vmType: vz
@@ -57,5 +60,11 @@ lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
     mounts:
       - location: "~"
         writable: true
+    provision:
+      - mode: system
+        script: |
+          [ -f /swapfile ] || { fallocate -l 4G /swapfile && chmod 600 /swapfile && mkswap /swapfile; }
+          swapon /swapfile 2>/dev/null || true
+          sysctl -w vm.swappiness=10
   '';
 }
