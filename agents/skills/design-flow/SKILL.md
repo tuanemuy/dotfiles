@@ -1,6 +1,6 @@
 ---
 name: design-flow
-description: "設計ドキュメント（spec/）をベースに、UIデザインを段階的に作成するスキル。代表画面を「UI構造 × デザイン様式」の複数パターンでドラフト提案し、パターン選択を経てデザイントークンを定義し、全画面のHTMLデザインを作成・レビューする。途中再開も可能。起動条件: `/design-flow` の実行、スキル名の明示的な指定、他スキルからの委譲のみ。「デザインして」「モック作って」のような一般的なデザイン依頼や、spec/ があるという状況だけでは自動起動しない。Figma のデザインの取り込みは figma-import を使う。"
+description: "設計ドキュメント（spec/）をベースに、UIデザインを段階的に作成するスキル。代表画面を「UI構造 × デザイン様式」の複数パターンでドラフト提案し、パターン選択を経てデザイントークンを定義し、全画面のHTMLデザインを作成・レビューする。途中再開も可能。起動条件: `/design-flow` の実行、スキル名の明示的な指定、他スキルからの委譲のみ。「デザインして」「モック作って」のような一般的なデザイン依頼や、spec/ があるという状況だけでは自動起動しない。Figma のデザインの取り込みは figma-import、Figma のデザインシステムで Figma 上に画面を作るのは figma-design-flow を使う。"
 ---
 
 # Design Flow
@@ -51,7 +51,7 @@ agent-browser --namespace {ns} close --all 2>/dev/null || true
 
 design-flow の成果物は `spec/design/` 配下に出力し、完了時に `spec/index.md` を更新する。
 
-デザインが Figma にある場合は、`../figma-import/SKILL.md` がトークン・方針と、画面と Figma のフレームの対応表を `spec/design/` に作る。対応表にフレームのある画面は HTML を作らず、実装が Figma を直接読む。フレームの無い画面は本スキルの Phase 3 から追加できる（`references/phase0-preparation.md` の「画面の追加」）。
+デザインが Figma にある場合は、`../figma-import/SKILL.md` がトークン・方針と、画面と Figma のフレームの対応表を `spec/design/` に作る。対応表にフレームのある画面は HTML を作らず、実装が Figma を直接読む。Figma のデザインシステムから Figma 上に画面を作るときは `../figma-design-flow/SKILL.md` を使う。フレームの無い画面は本スキルの Phase 3 から追加できる（`references/phase0-preparation.md` の「画面の追加」）。
 
 ## アーキテクチャ
 
