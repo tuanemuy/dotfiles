@@ -46,9 +46,10 @@
   };
   # .zshenv は非対話シェル（Claude Code の Bash ツール、tmux、git のフック）でも読まれる。
   # mise の shims をここで先頭に置き、どのシェルでもディレクトリの mise.toml の版を使う。
+  # AI 系の CLI（tools/ai-tools/run.sh で入れる）の置き場所も、非対話シェルから使えるようここで足す。
   envExtra = ''
     typeset -U path
-    path=("$HOME/.local/share/mise/shims" $path)
+    path=("$HOME/.local/share/mise/shims" $path "$HOME/.local/bin" "$HOME/.opencode/bin" "$HOME/.npm_global/bin")
   '';
   initContent = pkgs.lib.mkMerge [
     (pkgs.lib.mkBefore ''
@@ -57,7 +58,6 @@
     (pkgs.lib.mkAfter ''
       export LANG=ja_JP.UTF-8
       export GIT_DIRECTORY=${gitDirectory}
-      export PATH=$PATH:$HOME/.npm_global/bin:$HOME/.local/bin
       export PATH="$PATH:/Applications/WezTerm.app/Contents/MacOS"
       export PATH="$PATH:/Applications/Ghostty.app/Contents/MacOS"
       bindkey '^y' autosuggest-accept
@@ -107,6 +107,9 @@
       }
       function clrc() {
         CLRC_NAME=clrc $GIT_DIRECTORY/dotfiles/tools/remote-control/run.sh "$@"
+      }
+      function ai-tools() {
+        $GIT_DIRECTORY/dotfiles/tools/ai-tools/run.sh "$@"
       }
       function shiploop() {
         $GIT_DIRECTORY/dotfiles/tools/issue-ship-loop/run.sh "$@"
