@@ -173,7 +173,7 @@ echo "pass" | agent-browser auth save <name> --url <login-url> --username <user>
 
 ### プロファイルが無いとき
 
-クラウドセッションなど、`auth list` に対象のプロファイルが無い環境では、プロジェクトの seed データ・spec・CLAUDE.md にあるテスト用アカウントでログインする。ログイン画面のフォームを `fill` で埋めて送信する:
+クラウドセッションなど、`auth list` に対象のプロファイルが無い環境では、プロジェクトの seed データ・spec・プロジェクトの指示（`AGENTS.md` / `CLAUDE.md`）にあるテスト用アカウントでログインする。ログイン画面のフォームを `fill` で埋めて送信する:
 
 ```bash
 agent-browser --namespace {ns} --session {s} --restore batch "open {login-url}" "snapshot -i -c"

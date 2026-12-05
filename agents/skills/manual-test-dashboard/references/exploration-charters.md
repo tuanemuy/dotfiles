@@ -13,7 +13,7 @@ manual-test-dashboard の区分探索（SKILL.md Step 5）で使うチャータ�
 手順書はありません。チャーターに従って自分で操作を選び、バグ・不整合を探します。
 
 ## 前提
-- まずプロジェクトルートの CLAUDE.md を読む
+- まずプロジェクトの指示（ルートの `AGENTS.md` / `CLAUDE.md` と、`CLAUDE.md` が `@` で取り込むファイル）を読む
 - {spec/pages/ / spec/usecases/ 等、期待動作の根拠になるドキュメントのパス}を読む（あれば）
 
 ## 探索情報
