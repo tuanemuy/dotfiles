@@ -6,6 +6,7 @@
     claude-code
     codex
     copilot-cli
+    muse-code
     opencode
     openspec
     pi
