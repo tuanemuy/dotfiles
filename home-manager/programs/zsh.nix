@@ -17,6 +17,8 @@
       nix-switch = "nix run ${flakeDir}#switch && exec zsh";
       nix-update = "nix run ${flakeDir}#update";
       nix-up = "nix run ${flakeDir}#up && exec zsh";
+      # flake.lock を更新せず、リポジトリの lock に追従する。lock の更新は 1 台で nix-up してコミットする。
+      nix-sync = "git -C ${flakeDir} pull --ff-only && nix run ${flakeDir}#switch && exec zsh";
       # nix run 経由だと GC の前に nixpkgs の取得とビルドが走り、ディスクが満杯だと動かない。
       nix-clean = "${pkgs.lib.optionalString pkgs.stdenv.isDarwin "sudo "}nix-collect-garbage -d && nix-store --optimise";
       ls = "eza --icons=auto";
