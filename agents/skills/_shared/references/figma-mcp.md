@@ -1,6 +1,6 @@
 # Figma MCP
 
-Figma のデザインを読むスキル（figma-import・spec-implement・design-flow）が共有する、公式の Figma MCP の事実と読み方の規則。応答の保存先 `{figma-dir}` と、参照コードをどのスタックに書き換えるかは、呼び出し側のスキルが決める。
+Figma のデザインを読むスキル（figma-import・spec-implement・design-flow・figma-design-flow）が共有する、公式の Figma MCP の事実と読み方の規則。書き込むスキル（figma-design-flow）は、書き換えてよい範囲を自分で定める。応答の保存先 `{figma-dir}` と、参照コードをどのスタックに書き換えるかは、呼び出し側のスキルが決める。
 
 ## ノードの指定
 
