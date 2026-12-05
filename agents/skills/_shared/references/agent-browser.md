@@ -171,6 +171,19 @@ echo "pass" | agent-browser auth save <name> --url <login-url> --username <user>
 - フォームのセレクタが標準と違うときは `--username-selector`・`--password-selector`・`--submit-selector` を渡す
 - `auth save` / `auth delete` はユーザーの資格情報を書き換えるので、ユーザーに頼まれない限り実行しない
 
+### プロファイルが無いとき
+
+クラウドセッションなど、`auth list` に対象のプロファイルが無い環境では、プロジェクトの seed データ・spec・CLAUDE.md にあるテスト用アカウントでログインする。ログイン画面のフォームを `fill` で埋めて送信する:
+
+```bash
+agent-browser --namespace {ns} --session {s} --restore batch "open {login-url}" "snapshot -i -c"
+agent-browser --namespace {ns} --session {s} --restore batch "fill @e3 {user}" "fill @e4 {password}" "click @e5" "wait --load networkidle" "get url"
+```
+
+- テスト用アカウントの資格情報は repo にあるものなので、コマンドに書いてよい
+- テスト用アカウントが見つからないときは、パスワードを推測したり別の資格情報を探したりせず、止まって報告する
+- ログイン後のセッションも `--restore` を付けて使う。付けないと、ブラウザの再起動でログインが切れる
+
 ## Cookie を読む・書き換える
 
 `document.cookie` は `HttpOnly` Cookie を返さないので、`eval` では読めない。専用サブコマンドを使う。
