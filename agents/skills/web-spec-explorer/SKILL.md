@@ -1,7 +1,7 @@
 ---
 name: web-spec-explorer
 description: "agent-browserでWebサービスを実際に操作しながら、仕様（画面構成、ユーザーフロー、入力項目、状態遷移など）を洗い出し、spec/ディレクトリにMarkdownで構造化出力するスキル。起動条件: `/web-spec-explorer` の実行、スキル名の明示的な指定、他スキルからの委譲のみ。URL を提示された、サービスについて質問された、という状況だけでは自動起動しない。網羅性が最優先の調査は web-spec-crawler、重要箇所集中の軽量調査は本スキル。"
-user-invokable: true
+disable-model-invocation: true
 ---
 
 # Web Spec Explorer
@@ -11,7 +11,7 @@ APIや実装の詳細は対象外。ユーザーから見える振る舞い・�
 
 ## 前提条件
 
-`agent-browser` CLI が必要。セットアップ・頻出コマンド・ターン数を抑える書き方は `../_shared/references/agent-browser.md` に集約してある。ブラウザ操作の前に読む。スクリーンショット等の使い捨てファイルの置き場所 `{scratchpad}` の定義は `../_shared/references/scratchpad.md`。
+`agent-browser` CLI が必要。セットアップ・頻出コマンド・ターン数を抑える書き方は `shared/agent-browser.md` に集約してある。ブラウザ操作の前に読む。スクリーンショット等の使い捨てファイルの置き場所 `{scratchpad}` の定義は `shared/scratchpad.md`。
 
 ## アーキテクチャ
 
@@ -25,11 +25,11 @@ APIや実装の詳細は対象外。ユーザーから見える振る舞い・�
 メインエージェントはブラウザを直接操作しない。すべてのブラウザ操作はサブエージェントに委譲する。
 サブエージェントの結果（テキスト要約）を集約し、spec/に構造化するのがメインの仕事。
 
-scout / explorer / flow の委譲方式は `../_shared/references/subagent-policy.md` に従う。集約と spec/ への構造化はメインが担う。
+scout / explorer / flow の委譲方式は `shared/subagent-policy.md` に従う。集約と spec/ への構造化はメインが担う。
 
 ## セッション管理
 
-サブエージェント間でブラウザが衝突しないよう、必ず `--session` で分離する。あわせて **`--restore` を必ず付ける**。付けないとブラウザ再起動で Cookie が失われ、ログイン状態の調査が中断される（Issue #960。詳細は `../_shared/references/agent-browser.md`）:
+サブエージェント間でブラウザが衝突しないよう、必ず `--session` で分離する。あわせて **`--restore` を必ず付ける**。付けないとブラウザ再起動で Cookie が失われ、ログイン状態の調査が中断される（Issue #960。詳細は `shared/agent-browser.md`）:
 
 ```bash
 agent-browser --namespace {ns} --session scout --restore open https://example.com
@@ -80,7 +80,7 @@ agent-browser --namespace {ns} --session explorer-settings --restore find role "
 agent-browser --namespace {ns} --session explorer-settings --restore snapshot --ref @e3 -i -c
 ```
 
-`--max-output` は最後の手段で、常用しない（`../_shared/references/agent-browser.md`）。
+`--max-output` は最後の手段で、常用しない（`shared/agent-browser.md`）。
 
 サブエージェントは生のsnapshot出力をそのまま返さない。
 構造化した要約（画面名、項目一覧、アクション一覧）にまとめてから返す。
@@ -158,7 +158,7 @@ agent-browser --namespace {ns} --session scout --profile {scratchpad}/browser-pr
    - 認証の要否
    - 除外すべきページ（管理画面等）
 2. agent-browser の利用可能性を確認
-3. この実行の namespace `{ns}` を決め、前回の取り残しを閉じる（`../_shared/references/agent-browser.md` の「実行ごとに namespace を分ける」）。以降の agent-browser コマンドとサブエージェントへの指示には、この `{ns}` を使う:
+3. この実行の namespace `{ns}` を決め、前回の取り残しを閉じる（`shared/agent-browser.md` の「実行ごとに namespace を分ける」）。以降の agent-browser コマンドとサブエージェントへの指示には、この `{ns}` を使う:
 
    ```bash
    agent-browser session id --scope worktree --prefix web-spec-explorer

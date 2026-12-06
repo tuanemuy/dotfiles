@@ -33,10 +33,8 @@ config/claude/*
 !config/claude/worktree-setup.sh
 !config/claude/archive-hook.sh
 !config/claude/archive-run.sh
+!config/claude/cloud-setup.sh
 !config/claude/skills/
-
-# Claude: account skills synced into ~/.claude/skills, which links to agents/skills.
-agents/skills/synced/
 
 # Claude Code project-local state
 .claude/settings.local.json

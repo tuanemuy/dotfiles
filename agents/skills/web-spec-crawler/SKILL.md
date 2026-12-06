@@ -1,7 +1,7 @@
 ---
 name: web-spec-crawler
 description: "agent-browserでWebサービスを実際に操作しながら、全到達可能ページと各ページの全UI操作分岐を漏れなく洗い出し、spec/ にMarkdownで構造化出力するスキル。カバレッジ台帳が空になるまでループして抜け漏れを潰す。起動条件: `/web-spec-crawler` の実行、スキル名の明示的な指定、他スキルからの委譲のみ。URL を渡された、「網羅して」と言われた、という状況だけでは自動起動しない。重要箇所に集中する軽量な調査は web-spec-explorer を使う。"
-user-invokable: true
+disable-model-invocation: true
 ---
 
 # Web Spec Crawler
@@ -16,13 +16,13 @@ user-invokable: true
 
 1. **カバレッジ台帳（frontier）** — 発見した全ページ・全操作要素・全分岐を状態つきで記録する単一の真実。メインエージェントの記憶ではなくファイルが真実。台帳に未探索が1件でもあれば完了ではない。→ `references/coverage-ledger.md`
 2. **クロールループ** — 台帳の未探索エントリをサブエージェント（explorer）でドレインし、見つかった新ページ・新分岐を台帳に積み増す。frontier が空になるまで反復する。
-3. **完全性ゲート（auditor 再確認）** — explorer の「調べ終えた」を鵜呑みにしない。独立した auditor が同じページを開き直し、snapshot 上の全要素が報告に含まれているか裏取りする。抜けが見つかれば台帳に差し戻す。`../_shared/references/completeness-gate.md` と同じ find → adversarially verify の考え方を、ページ網羅に適用する。
+3. **完全性ゲート（auditor 再確認）** — explorer の「調べ終えた」を鵜呑みにしない。独立した auditor が同じページを開き直し、snapshot 上の全要素が報告に含まれているか裏取りする。抜けが見つかれば台帳に差し戻す。`shared/completeness-gate.md` と同じ find → adversarially verify の考え方を、ページ網羅に適用する。
 
 ## 前提条件
 
-`agent-browser` CLI が必要。セットアップ・頻出コマンド・ターン数を抑える書き方は `../_shared/references/agent-browser.md` に集約してある。セッション管理・認証パターン・headed/headless の使い分け・レートリミット対策は `../web-spec-explorer/SKILL.md` を参照する。本スキルはその上に「網羅エンジン」を載せる。スクリーンショット等の使い捨てファイルの置き場所 `{scratchpad}` の定義は `../_shared/references/scratchpad.md`。
+`agent-browser` CLI が必要。セットアップ・頻出コマンド・ターン数を抑える書き方は `shared/agent-browser.md` に集約してある。セッション管理・認証パターン・headed/headless の使い分け・レートリミット対策は `../web-spec-explorer/SKILL.md` を参照する。本スキルはその上に「網羅エンジン」を載せる。スクリーンショット等の使い捨てファイルの置き場所 `{scratchpad}` の定義は `shared/scratchpad.md`。
 
-委譲方式（サブエージェント / OSプロセス / 親内シミュレート）・並列化の原則は `../_shared/references/subagent-policy.md` に従う。メインエージェントはオーケストレーションに徹し、ページの探索と裏取りはサブエージェントに委譲する。
+委譲方式（サブエージェント / OSプロセス / 親内シミュレート）・並列化の原則は `shared/subagent-policy.md` に従う。メインエージェントはオーケストレーションに徹し、ページの探索と裏取りはサブエージェントに委譲する。
 
 ## アーキテクチャ
 
@@ -58,7 +58,7 @@ user-invokable: true
 メインエージェントが行う:
 
 1. agent-browser の利用可能性を確認（`../web-spec-explorer/SKILL.md` 参照）
-2. この実行の namespace `{ns}` を `agent-browser session id --scope worktree --prefix web-spec-crawler` で決め、`agent-browser --namespace {ns} close --all` で前回の取り残しを閉じる（`../_shared/references/agent-browser.md` の「実行ごとに namespace を分ける」）。以降の agent-browser コマンドとサブエージェントへの指示には、この `{ns}` を使う
+2. この実行の namespace `{ns}` を `agent-browser session id --scope worktree --prefix web-spec-crawler` で決め、`agent-browser --namespace {ns} close --all` で前回の取り残しを閉じる（`shared/agent-browser.md` の「実行ごとに namespace を分ける」）。以降の agent-browser コマンドとサブエージェントへの指示には、この `{ns}` を使う
 3. 認証が必要なら web-spec-explorer の認証パターンに従ってセットアップ（認証情報は spec/ に書かない）
 4. `spec/` と `spec/_coverage/` ディレクトリを作成
 5. カバレッジ台帳を初期化する（`references/coverage-ledger.md` のフォーマット）
@@ -85,7 +85,7 @@ dedup（同一 URL テンプレート・同一状態シグネチャの再登録�
 
 ### Phase 4: 完全性ゲート — auditor で再確認
 
-explorer の「全部調べた」を信用しない。`explored` ページを auditor サブエージェントに渡し、**同じページを開き直して** snapshot 上の全要素が explorer の報告に含まれているか裏取りさせる。これは `../_shared/references/completeness-gate.md` の find → adversarially verify をページに適用したもの。
+explorer の「全部調べた」を信用しない。`explored` ページを auditor サブエージェントに渡し、**同じページを開き直して** snapshot 上の全要素が explorer の報告に含まれているか裏取りさせる。これは `shared/completeness-gate.md` の find → adversarially verify をページに適用したもの。
 
 - auditor が抜けを発見 → 該当要素・分岐を台帳に差し戻し（`discovered` / 未探索分岐に戻す）→ Phase 3 で再調査
 - 抜けゼロ → ページを `verified` に更新

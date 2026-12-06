@@ -2,7 +2,7 @@
 # SessionStart hook: セッションの作業ディレクトリで依存を揃える。
 #
 # git worktree はまっさらなチェックアウトなので、.worktreeinclude でコピーした
-# 設定ファイルだけでは動かない。ここで direnv の許可と依存インストールまでやる。
+# 設定ファイルだけでは動かない。ここで direnv の許可、mise の処理系、依存インストールまでやる。
 #
 # 動くのはリンクされた worktree のときだけ。メインチェックアウトで依存が無いのは
 # 利用者が意図した状態なので、調べ物のセッションを install で待たせない。
@@ -41,11 +41,27 @@ if [ -f .envrc ] && have direnv; then
   fi
 fi
 
-# 処理系が devShell 側にしか無いことがある（例: flake 経由の pnpm / cargo）。
+# mise の処理系は版ごとに共有のディレクトリへ入るので、2 本目以降の worktree ではすぐ終わる。
+# mise.lock があれば --locked で入れ、worktree のロックファイルを書き換えない。
+mise_config=""
+for f in mise.toml .mise.toml mise.local.toml .config/mise.toml .tool-versions; do
+  if [ -f "$f" ]; then mise_config=1; break; fi
+done
+if [ -n "$mise_config" ] && have mise; then
+  if [ -f mise.lock ]; then
+    mise install --locked >/dev/null 2>&1 && note "mise install" || note "mise install(失敗)"
+  else
+    mise install >/dev/null 2>&1 && note "mise install" || note "mise install(失敗)"
+  fi
+fi
+
+# 処理系が devShell や mise の側にしか無いことがある（例: flake 経由の pnpm / cargo）。
 run=()
 run_set=""
 if [ -f .envrc ] && have direnv; then
   run=(direnv exec .); run_set=1
+elif [ -n "$mise_config" ] && have mise; then
+  run=(mise exec --); run_set=1
 elif [ -f flake.nix ] && have nix; then
   run=(nix develop -c); run_set=1
 fi

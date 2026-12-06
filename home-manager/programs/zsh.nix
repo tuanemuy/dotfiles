@@ -17,10 +17,13 @@
       nix-switch = "nix run ${flakeDir}#switch && exec zsh";
       nix-update = "nix run ${flakeDir}#update";
       nix-up = "nix run ${flakeDir}#up && exec zsh";
-      nix-clean = "nix run ${flakeDir}#clean";
-      ls = "eza --icons";
-      ll = "eza -lhmU --icons --git";
-      lt = "eza --icons --tree -L";
+      # flake.lock を更新せず、リポジトリの lock に追従する。lock の更新は 1 台で nix-up してコミットする。
+      nix-sync = "git -C ${flakeDir} pull --ff-only && nix run ${flakeDir}#switch && exec zsh";
+      # nix run 経由だと GC の前に nixpkgs の取得とビルドが走り、ディスクが満杯だと動かない。
+      nix-clean = "${pkgs.lib.optionalString pkgs.stdenv.isDarwin "sudo "}nix-collect-garbage -d && nix-store --optimise";
+      ls = "eza --icons=auto";
+      ll = "eza -lhmU --icons=auto --git";
+      lt = "eza --icons=auto --tree -L";
       dark = "chth dark";
       light = "chth light";
       # direnv が dotenv したプロジェクトの ANTHROPIC_API_KEY を拾うと、
@@ -43,6 +46,13 @@
   sessionVariables = {
     GIT_DIRECTORY = gitDirectory;
   };
+  # .zshenv は非対話シェル（Claude Code の Bash ツール、tmux、git のフック）でも読まれる。
+  # mise の shims をここで先頭に置き、どのシェルでもディレクトリの mise.toml の版を使う。
+  # AI 系の CLI（tools/ai-tools/run.sh で入れる）の置き場所も、非対話シェルから使えるようここで足す。
+  envExtra = ''
+    typeset -U path
+    path=("$HOME/.local/share/mise/shims" $path "$HOME/.local/bin" "$HOME/.opencode/bin" "$HOME/.npm_global/bin")
+  '';
   initContent = pkgs.lib.mkMerge [
     (pkgs.lib.mkBefore ''
       ${import ../workarounds/starship.nix}
@@ -50,7 +60,6 @@
     (pkgs.lib.mkAfter ''
       export LANG=ja_JP.UTF-8
       export GIT_DIRECTORY=${gitDirectory}
-      export PATH=$PATH:$(npm prefix --location=global)/bin:$HOME/.local/bin
       export PATH="$PATH:/Applications/WezTerm.app/Contents/MacOS"
       export PATH="$PATH:/Applications/Ghostty.app/Contents/MacOS"
       bindkey '^y' autosuggest-accept
@@ -100,6 +109,12 @@
       }
       function clrc() {
         CLRC_NAME=clrc $GIT_DIRECTORY/dotfiles/tools/remote-control/run.sh "$@"
+      }
+      function ai-tools() {
+        $GIT_DIRECTORY/dotfiles/tools/ai-tools/run.sh "$@"
+      }
+      function shiploop() {
+        $GIT_DIRECTORY/dotfiles/tools/issue-ship-loop/run.sh "$@"
       }
       function chth() {
         $GIT_DIRECTORY/dotfiles/tools/change-theme/run.sh $1 >/dev/null || return
