@@ -2,7 +2,7 @@
 
 William Zinsserの名著『On Writing Well』の原則を日本語の文章に適用し、明快で簡潔、読者に誠実な記事を書く。
 
-文の単位では [明快な文](../../_shared/references/clear-writing.md) に従う。そのうえで、記事として次の原則を守る。
+文の単位では [明快な文](../../doc-style/shared/clear-writing.md) に従う。そのうえで、記事として次の原則を守る。
 
 ## 基本原則
 
