@@ -2,8 +2,9 @@
 # Install the AI CLIs the way each project recommends, instead of through Nix, so new
 # releases arrive without waiting for a flake update.
 #
-# Running it again updates opencode, OpenSpec and agent-browser. Claude Code, Codex
-# and Antigravity CLI update themselves in the background; for them a rerun is harmless.
+# Running it again updates opencode, OpenSpec and agent-browser. Claude Code, Codex,
+# Antigravity CLI and Muse Code update themselves in the background; for them a rerun
+# is harmless.
 #
 # Uninstall Homebrew, npm or bun copies of these tools first: when the Codex installer
 # finds one, it keeps it and adds a PATH block to ~/.zprofile.
@@ -14,19 +15,20 @@
 #
 # Usage:
 #   run.sh            Install or update every tool
-#   run.sh <tool>...  Only the named tools (claude codex agy opencode openspec agent-browser)
+#   run.sh <tool>...  Only the named tools (claude codex agy muse opencode openspec agent-browser)
 
 set -uo pipefail
 
 export PATH="$HOME/.local/bin:$HOME/.opencode/bin:$HOME/.npm_global/bin:$PATH"
 
-all=(claude codex agy opencode openspec agent-browser)
+all=(claude codex agy muse opencode openspec agent-browser)
 
 install_tool() {
   case "$1" in
     claude) curl -fsSL https://claude.ai/install.sh | bash ;;
     codex) curl -fsSL https://chatgpt.com/codex/install.sh | CODEX_NON_INTERACTIVE=1 sh ;;
     agy) curl -fsSL https://antigravity.google/cli/install.sh | bash ;;
+    muse) curl -fsSL https://dev.meta.ai/install.sh | MUSE_NO_MODIFY_PATH=1 bash ;;
     opencode) curl -fsSL https://opencode.ai/v2/install | bash -s -- --no-modify-path ;;
     openspec) curl -fsSL https://openspec.dev/cli/install.sh | sh ;;
     agent-browser) npm install -g agent-browser && agent-browser install ;;
