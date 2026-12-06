@@ -14,6 +14,10 @@
 # shims は ~/.local/bin にリンクして PATH に載せる。リンクはこの時点で入っていたツールの分だけで、
 # 後から mise.toml に足したツールはキャッシュが作り直されるまでリンクが無い。
 # リポジトリの外では版が決まらないので、node はイメージの Node 22 に落ち、agent-browser はエラーになる。
+#
+# maku-ja/skills を plugin として入れる。クラウドセッションはローカルの ~/.claude/skills を読まないため。
+# コマンドは /maku-ja:spec の形になる。版はキャッシュを作った時点のもので、新しい版を入れるには
+# このファイルを変えてキャッシュを作り直す。
 
 set -euo pipefail
 curl -fsSL https://mise.jdx.dev/install.sh | MISE_INSTALL_PATH=/usr/local/bin/mise sh
@@ -39,3 +43,10 @@ done
 
 mkdir -p "$HOME/.local/bin"
 for s in "$shims"/*; do ln -sf "$s" "$HOME/.local/bin/"; done
+
+# 失敗してもセッションの起動は止めない。
+export CLAUDE_CODE_PLUGIN_PREFER_HTTPS=1
+{
+  claude plugin marketplace add maku-ja/skills &&
+  claude plugin install maku-ja@maku-ja --scope user
+} || echo "setup: maku-ja plugin failed" >&2
