@@ -85,37 +85,53 @@ in
 
   # Skills come from two checkouts: maku-ja/skills, cloned to
   # ~/github.com/maku-ja/skills, and this repository's own agents/skills.
-  # Link each skill folder on its own, so the agents' skill folders stay real
-  # folders that other tools can also write to.
-  home.activation.linkAgentSkills = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
-    for target in "$HOME/.claude/skills" "$HOME/.agents/skills"; do
-      if [ -L "$target" ]; then
-        run rm "$target"
-      fi
-      run mkdir -p "$target"
-      for link in "$target"/*; do
-        if [ -L "$link" ] && [ ! -e "$link" ]; then
-          run rm "$link"
+  # Claude Code gets maku-ja as a plugin added to the claude.ai account, which
+  # also reaches cloud sessions, so ~/.claude/skills links only this
+  # repository's skills. Codex gets both. Each skill folder is linked on its
+  # own, so the agents' skill folders stay real folders that other tools can
+  # also write to.
+  home.activation.linkAgentSkills =
+    let
+      makuJa = "${config.home.homeDirectory}/github.com/maku-ja/skills/skills";
+      own = "${gitDirectory}/dotfiles/agents/skills";
+    in
+    lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+      linkSkills() {
+        local target=$1 link dest source skill
+        shift
+        if [ -L "$target" ]; then
+          run rm "$target"
         fi
-      done
-      for source in "${config.home.homeDirectory}/github.com/maku-ja/skills/skills" "${gitDirectory}/dotfiles/agents/skills"; do
-        if [ ! -d "$source" ]; then
-          warnEcho "$source is missing; its skills are not linked"
-          continue
-        fi
-        for skill in "$source"/*/; do
-          skill=''${skill%/}
-          [ -f "$skill/SKILL.md" ] || continue
-          link="$target/$(basename "$skill")"
-          if [ -e "$link" ] && [ ! -L "$link" ]; then
-            warnEcho "$link is not a symlink; leaving it alone"
+        run mkdir -p "$target"
+        # Drop the links this script made, then link the sources it is given.
+        for link in "$target"/*; do
+          [ -L "$link" ] || continue
+          dest=$(readlink "$link")
+          case "$dest" in
+            "${makuJa}"/* | "${own}"/*) run rm "$link" ;;
+            *) [ -e "$link" ] || run rm "$link" ;;
+          esac
+        done
+        for source in "$@"; do
+          if [ ! -d "$source" ]; then
+            warnEcho "$source is missing; its skills are not linked"
             continue
           fi
-          run ln -sfn "$skill" "$link"
+          for skill in "$source"/*/; do
+            skill=''${skill%/}
+            [ -f "$skill/SKILL.md" ] || continue
+            link="$target/$(basename "$skill")"
+            if [ -e "$link" ] && [ ! -L "$link" ]; then
+              warnEcho "$link is not a symlink; leaving it alone"
+              continue
+            fi
+            run ln -sfn "$skill" "$link"
+          done
         done
-      done
-    done
-  '';
+      }
+      linkSkills "$HOME/.claude/skills" "${own}"
+      linkSkills "$HOME/.agents/skills" "${makuJa}" "${own}"
+    '';
 
   home.sessionVariables = {
   };
