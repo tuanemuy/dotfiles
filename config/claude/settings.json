@@ -290,7 +290,8 @@
   "enabledPlugins": {
     "document-skills@anthropic-agent-skills": true,
     "figma@claude-plugins-official": true,
-    "logo-design@logo-design-skill": true
+    "logo-design@logo-design-skill": true,
+    "maku-ja@synced": false
   },
   "extraKnownMarketplaces": {
     "anthropic-agent-skills": {
