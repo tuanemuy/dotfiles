@@ -78,12 +78,44 @@ in
       mkOutOfStoreSymlink "${gitDirectory}/dotfiles/config/claude/archive-run.sh";
     ".codex/config.toml".source =
       mkOutOfStoreSymlink "${gitDirectory}/dotfiles/config/codex/config.toml";
-    ".claude/skills".source = mkOutOfStoreSymlink "${gitDirectory}/dotfiles/agents/skills";
-    ".agents/skills".source = mkOutOfStoreSymlink "${gitDirectory}/dotfiles/agents/skills";
     ".aerospace.toml".source = mkOutOfStoreSymlink "${gitDirectory}/dotfiles/config/aerospace.toml";
     ".agent-browser/config.json".source =
       mkOutOfStoreSymlink "${gitDirectory}/dotfiles/config/agent-browser.json";
   };
+
+  # Skills come from two checkouts: maku-ja/skills, cloned to
+  # ~/github.com/maku-ja/skills, and this repository's own agents/skills.
+  # Link each skill folder on its own, so the agents' skill folders stay real
+  # folders that other tools can also write to.
+  home.activation.linkAgentSkills = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+    for target in "$HOME/.claude/skills" "$HOME/.agents/skills"; do
+      if [ -L "$target" ]; then
+        run rm "$target"
+      fi
+      run mkdir -p "$target"
+      for link in "$target"/*; do
+        if [ -L "$link" ] && [ ! -e "$link" ]; then
+          run rm "$link"
+        fi
+      done
+      for source in "${config.home.homeDirectory}/github.com/maku-ja/skills/skills" "${gitDirectory}/dotfiles/agents/skills"; do
+        if [ ! -d "$source" ]; then
+          warnEcho "$source is missing; its skills are not linked"
+          continue
+        fi
+        for skill in "$source"/*/; do
+          skill=''${skill%/}
+          [ -f "$skill/SKILL.md" ] || continue
+          link="$target/$(basename "$skill")"
+          if [ -e "$link" ] && [ ! -L "$link" ]; then
+            warnEcho "$link is not a symlink; leaving it alone"
+            continue
+          fi
+          run ln -sfn "$skill" "$link"
+        done
+      done
+    done
+  '';
 
   home.sessionVariables = {
   };
