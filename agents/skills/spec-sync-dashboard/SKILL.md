@@ -42,7 +42,7 @@ gh issue list --state open --search "Spec Sync Dashboard in:title" --json number
 
 ## Step 2: 初期化 — 区分の設計とダッシュボード作成
 
-CLAUDE.md / README.md / spec/ の構成 / 実装のディレクトリ構成を読み、spec と実装の対応関係を把握したうえで区分を設計する。設計の方法は `references/segmentation-guide.md` に従う。要点:
+プロジェクトの指示（`AGENTS.md` / `CLAUDE.md`） / README.md / spec/ の構成 / 実装のディレクトリ構成を読み、spec と実装の対応関係を把握したうえで区分を設計する。設計の方法は `references/segmentation-guide.md` に従う。要点:
 
 - 区分は **spec 側のスコープ（対象 spec ファイル群）＋ 実装側のスコープ（対応する実装パス群）** の組で定義する
 - spec のレイヤー（domains / database / usecases / pages / testcases）を主軸にした区分と、逆方向検出等の横断観点の区分を組み合わせる
@@ -112,7 +112,7 @@ gh issue create --title "Spec Sync Dashboard" --body-file {scratchpad}/dashboard
 ## 6. 逆方向・全体整合
 
 - spec: spec/ 全体
-- 実装: プロジェクト全体（spec 未記載の新規実装・README / CLAUDE.md の正確性を重点）
+- 実装: プロジェクト全体（spec 未記載の新規実装・README / プロジェクトの指示（`AGENTS.md` / `CLAUDE.md`）の正確性を重点）
 - 最終同期: -
 - 起票: -
 ```
@@ -154,7 +154,7 @@ git switch -c "$BRANCH" origin/main
 
 各サブエージェントには必ず以下を渡す:
 
-- まずプロジェクトルートの CLAUDE.md を読む指示（ディレクトリ構成・命名規約の情報源として）
+- まずプロジェクトの指示（ルートの `AGENTS.md` / `CLAUDE.md` と、`CLAUDE.md` が `@` で取り込むファイル）を読む指示（ディレクトリ構成・命名規約の情報源として）
 - 担当する spec ファイルと対応する実装パス（spec と実装の**両方をすべて読む**こと。diff や変更履歴に依存しない）
 - 照合観点と報告形式（`../spec-sync/references/comparison-guide.md` の該当節）
 - 逆方向・全体整合の区分では「実装にあるが spec にないもの」の洗い出しを主目的にする指示
