@@ -87,8 +87,12 @@ in
   # ~/github.com/maku-ja/skills, and this repository's own agents/skills.
   # Link each skill folder on its own, so the agents' skill folders stay real
   # folders that other tools can also write to.
+  # Claude Code reads ~/.claude/skills; Codex and Gemini CLI read ~/.agents/skills;
+  # Antigravity reads ~/.gemini/config/skills.
+  # Skills that other tools install as real folders in ~/.agents/skills, such as
+  # Orca's orca-cli, are linked into the other two folders as well.
   home.activation.linkAgentSkills = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
-    for target in "$HOME/.claude/skills" "$HOME/.agents/skills"; do
+    for target in "$HOME/.claude/skills" "$HOME/.agents/skills" "$HOME/.gemini/config/skills"; do
       if [ -L "$target" ]; then
         run rm "$target"
       fi
@@ -113,6 +117,19 @@ in
           fi
           run ln -sfn "$skill" "$link"
         done
+      done
+    done
+    for skill in "$HOME/.agents/skills"/*/; do
+      skill=''${skill%/}
+      [ -L "$skill" ] && continue
+      [ -f "$skill/SKILL.md" ] || continue
+      for target in "$HOME/.claude/skills" "$HOME/.gemini/config/skills"; do
+        link="$target/$(basename "$skill")"
+        if [ -e "$link" ] && [ ! -L "$link" ]; then
+          warnEcho "$link is not a symlink; leaving it alone"
+          continue
+        fi
+        run ln -sfn "$skill" "$link"
       done
     done
   '';
