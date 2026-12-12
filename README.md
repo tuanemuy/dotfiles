@@ -13,10 +13,25 @@ git clone git@github.com:tuanemuy/dotfiles.git
 ./setup.sh
 ```
 
-AI 系の CLI（Claude Code、Codex、Antigravity CLI、Muse Code、opencode、OpenSpec、agent-browser）は Nix で入れず、各プロジェクトの公式のインストーラーで入れる。`setup.sh` のあとに実行する。
+AI 系の CLI（Claude Code、Codex、Antigravity CLI、Muse Code、opencode、OpenSpec、agent-browser、cua-driver）は Nix で入れず、各プロジェクトの公式のインストーラーで入れる。`setup.sh` のあとに実行する。
 
 ```sh
 ./tools/ai-tools/run.sh
+```
+
+cua-driver は権限の許可と MCP の登録をマシンごとに行う。
+
+```sh
+cua-driver permissions grant
+claude mcp add --scope user --transport stdio cua-driver -- ~/.local/bin/cua-driver mcp
+```
+
+Codex は `~/.codex/config.toml` に次を書く。`mcp_servers` は git のフィルターで除かれ、コミットされない。
+
+```toml
+[mcp_servers.cua-driver]
+command = "/Users/<user>/.local/bin/cua-driver"
+args = ["mcp"]
 ```
 
 ## Update
