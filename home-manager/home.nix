@@ -47,6 +47,7 @@ in
 
   imports = [
     ./containers.nix
+    ./omniwm.nix
   ];
 
   home.file = {
@@ -78,7 +79,6 @@ in
       mkOutOfStoreSymlink "${gitDirectory}/dotfiles/config/claude/archive-run.sh";
     ".codex/config.toml".source =
       mkOutOfStoreSymlink "${gitDirectory}/dotfiles/config/codex/config.toml";
-    ".aerospace.toml".source = mkOutOfStoreSymlink "${gitDirectory}/dotfiles/config/aerospace.toml";
     ".agent-browser/config.json".source =
       mkOutOfStoreSymlink "${gitDirectory}/dotfiles/config/agent-browser.json";
   };
