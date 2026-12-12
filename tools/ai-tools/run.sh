@@ -2,9 +2,9 @@
 # Install the AI CLIs the way each project recommends, instead of through Nix, so new
 # releases arrive without waiting for a flake update.
 #
-# Running it again updates opencode, OpenSpec and agent-browser. Claude Code, Codex,
-# Antigravity CLI and Muse Code update themselves in the background; for them a rerun
-# is harmless.
+# Running it again updates opencode, OpenSpec, agent-browser and cua-driver. Claude
+# Code, Codex, Antigravity CLI and Muse Code update themselves in the background; for
+# them a rerun is harmless.
 #
 # Uninstall Homebrew, npm or bun copies of these tools first: when the Codex installer
 # finds one, it keeps it and adds a PATH block to ~/.zprofile.
@@ -15,13 +15,14 @@
 #
 # Usage:
 #   run.sh            Install or update every tool
-#   run.sh <tool>...  Only the named tools (claude codex agy muse opencode openspec agent-browser)
+#   run.sh <tool>...  Only the named tools (claude codex agy muse opencode openspec agent-browser
+#                     cua-driver)
 
 set -uo pipefail
 
 export PATH="$HOME/.local/bin:$HOME/.opencode/bin:$HOME/.npm_global/bin:$PATH"
 
-all=(claude codex agy muse opencode openspec agent-browser)
+all=(claude codex agy muse opencode openspec agent-browser cua-driver)
 
 install_tool() {
   case "$1" in
@@ -32,6 +33,13 @@ install_tool() {
     opencode) curl -fsSL https://opencode.ai/v2/install | bash -s -- --no-modify-path ;;
     openspec) curl -fsSL https://openspec.dev/cli/install.sh | sh ;;
     agent-browser) npm install -g agent-browser && agent-browser install ;;
+    cua-driver)
+      # Agents are connected by hand, so keep the installer out of their configs.
+      curl -fsSL https://cua.ai/driver/install.sh |
+        CUA_TELEMETRY_ENABLED=false CUA_DRIVER_NO_MODIFY_PATH=1 \
+          CUA_DRIVER_NO_CONNECT=1 CUA_DRIVER_NO_TEST=1 bash &&
+        cua-driver telemetry disable
+      ;;
     *)
       echo "Unknown tool: $1 (choose from: ${all[*]})" >&2
       return 1
