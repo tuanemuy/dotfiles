@@ -264,7 +264,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash /Users/hikaru/.claude/worktree-setup.sh",
+            "command": "bash $HOME/.claude/worktree-setup.sh",
             "timeout": 300,
             "statusMessage": "依存をセットアップ中"
           }
@@ -276,7 +276,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash /Users/hikaru/.claude/archive-hook.sh",
+            "command": "bash $HOME/.claude/archive-hook.sh",
             "timeout": 10
           }
         ]
@@ -285,7 +285,7 @@
   },
   "statusLine": {
     "type": "command",
-    "command": "bash /Users/hikaru/.claude/statusline-command.sh"
+    "command": "bash $HOME/.claude/statusline-command.sh"
   },
   "enabledPlugins": {
     "document-skills@anthropic-agent-skills": true,
