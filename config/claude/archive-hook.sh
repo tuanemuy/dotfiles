@@ -3,6 +3,9 @@
 # 前回アーカイブから INTERVAL 経過していなければ即座に終了する。
 set -euo pipefail
 
+# archive-run.sh は BSD 版の date / stat / tar に依存するので、macOS でだけ動かす。
+[ "$(uname)" = Darwin ] || exit 0
+
 # hook は呼び出し元の PATH を引き継ぐ。nix の GNU coreutils が先に来ると
 # stat/date の BSD 固有オプションが通らないため、システムツールに固定する。
 export PATH=/usr/bin:/bin:/usr/sbin:/sbin

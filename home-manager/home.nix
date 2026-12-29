@@ -13,7 +13,6 @@ let
       "${config.home.homeDirectory}/Library/Application Support"
     else
       config.xdg.configHome;
-  # Uploading attachments to PRs and issues requires gh 2.99.0 or later.
   unstable = import inputs.nixpkgs-unstable {
     inherit (pkgs.stdenv.hostPlatform) system;
   };
@@ -29,6 +28,8 @@ in
       eza
       fd
       ffmpeg
+      gh
+      git-wt
       imagemagick
       pm2
       python314
@@ -37,11 +38,9 @@ in
       uv
     ]
     ++ [
-      (pkgs.callPackage ./packages/git-wt.nix { })
       (pkgs.callPackage ./packages/rinkaku.nix { })
-      unstable.gh
     ]
-    ++ lib.optionals stdenv.isDarwin [
+    ++ lib.optionals stdenv.hostPlatform.isDarwin [
       cocoapods
     ];
 

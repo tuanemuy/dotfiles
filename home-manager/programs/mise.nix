@@ -7,7 +7,7 @@
 {
   enable = true;
   # リポジトリの mise.lock（lockfile_version 4）を読むには 2026.11.6 以上が要る。
-  # stable（26.05）の mise は 2026.5 系なので unstable から取る。
+  # stable（26.11）の mise は 2026.10 系なので unstable から取る。
   package = inputs.nixpkgs-unstable.legacyPackages.${pkgs.stdenv.hostPlatform.system}.mise;
   # activate の hook は対話シェルのプロンプトでしか走らず、Claude Code の Bash ツールや
   # tmux の非対話シェルではディレクトリを移っても版が切り替わらない。代わりに shims を

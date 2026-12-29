@@ -2,20 +2,20 @@
   description = "Home Manager configuration of hikaru";
 
   inputs = {
-    nixpkgs.url = "github:nixos/nixpkgs/nixos-26.05";
-    nixpkgs-darwin.url = "github:nixos/nixpkgs/nixpkgs-26.05-darwin";
+    nixpkgs.url = "github:nixos/nixpkgs/nixos-26.11";
+    nixpkgs-darwin.url = "github:nixos/nixpkgs/nixpkgs-26.11";
     nixpkgs-unstable.url = "github:nixos/nixpkgs/nixos-unstable";
     home-manager = {
-      url = "github:nix-community/home-manager/release-26.05";
+      url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     nix-darwin = {
-      url = "github:nix-darwin/nix-darwin/nix-darwin-26.05";
+      url = "github:nix-darwin/nix-darwin/nix-darwin-26.11";
       inputs.nixpkgs.follows = "nixpkgs-darwin";
     };
-    neovim-overlay = {
-      url = "https://github.com/nix-community/neovim-nightly-overlay/archive/master.tar.gz";
-    };
+    # Not the master.tar.gz URL: the lock records no commit for a tarball, so the hash
+    # stops matching as soon as master moves.
+    neovim-overlay.url = "github:nix-community/neovim-nightly-overlay";
   };
 
   outputs =
@@ -33,7 +33,7 @@
       hostname = "h-mbp-regain";
       homeDirectory = "/home/${username}";
       darwinHomeDirectory = "/Users/${username}";
-      stableVersion = "26.05";
+      stableVersion = "26.11";
       stableCheckScript = ''
         CURRENT="${stableVersion}"
         YEAR=''${CURRENT%.*}

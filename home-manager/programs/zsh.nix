@@ -20,7 +20,7 @@
       # flake.lock を更新せず、リポジトリの lock に追従する。lock の更新は 1 台で nix-up してコミットする。
       nix-sync = "git -C ${flakeDir} pull --ff-only && nix run ${flakeDir}#switch && exec zsh";
       # nix run 経由だと GC の前に nixpkgs の取得とビルドが走り、ディスクが満杯だと動かない。
-      nix-clean = "${pkgs.lib.optionalString pkgs.stdenv.isDarwin "sudo "}nix-collect-garbage -d && nix-store --optimise";
+      nix-clean = "${pkgs.lib.optionalString pkgs.stdenv.hostPlatform.isDarwin "sudo "}nix-collect-garbage -d && nix-store --optimise";
       ls = "eza --icons=auto";
       ll = "eza -lhmU --icons=auto --git";
       lt = "eza --icons=auto --tree -L";
@@ -30,7 +30,7 @@
       # Claude Code が API キー認証と判定して Remote Control を拒否する。
       claude = "env -u ANTHROPIC_API_KEY claude";
     }
-    // pkgs.lib.optionalAttrs pkgs.stdenv.isDarwin {
+    // pkgs.lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
       tailscale = "/Applications/Tailscale.app/Contents/MacOS/Tailscale";
     };
   plugins = [
